@@ -58,6 +58,16 @@ To deploy application on nginx web server with docker you can use nginx config l
 
 After building the app copy the `dist/olympic-games-starter` folder to the root application folder in the docker image.
 
+### Run with Docker
+
+Requires Docker with Compose v2. The image builds the application with Node 22, as Angular 20 needs Node 20.19 or later, then serves `dist/olympic-games-starter/browser` with Nginx:
+
+```bash
+docker compose up -d --build
+```
+
+The application is then available at `http://localhost`. If port 80 is already in use, choose another one with the `FRONT_PORT` variable, in the shell or in a `.env` file next to `docker-compose.yml` (for example `FRONT_PORT=4300`, then `http://localhost:4300`).
+
 ### Publishing to GitLab Registry
 
 To publish the application to a GitLab registry, follow these steps:
