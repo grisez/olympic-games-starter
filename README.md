@@ -102,3 +102,17 @@ To publish the application to a GitLab registry, follow these steps:
    npm publish
    ```
    This will publish the package to your GitLab registry.
+
+## CI/CD
+
+The GitHub Actions workflow `.github/workflows/ci.yml` is the same for the Angular and the Spring Boot applications: it detects the project type from the files of the repository.
+
+| Job | Runs on | What it does |
+| --- | --- | --- |
+| `test` | every push and pull request | runs `scripts/run-tests.sh` and shows the JUnit report in the run |
+| `build` | every push, once the tests pass | builds the Docker image and pushes it to `ghcr.io/<owner>/<repository>`, tagged `<branch>-<sha>`, `<branch>` and `sha-<sha>` |
+| `release` | push on `main` | runs semantic-release, then tags the image already built with the version and `latest` |
+
+Branches: work on `feature/*`, merged into `develop` by pull request; `develop` is merged into `main` to release.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): semantic-release reads them to compute the next version (`fix` → patch, `feat` → minor, `BREAKING CHANGE` → major), writes it in the project files and `CHANGELOG.md`, and creates the GitHub release. Its configuration is in `.releaserc.json`.
