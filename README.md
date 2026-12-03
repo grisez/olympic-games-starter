@@ -42,6 +42,12 @@ npm test
 
 Our test suite covers critical components, ensuring stability and reliability.
 
+To run the tests and gather their JUnit reports in `test-results/` (used by the CI):
+
+```bash
+./scripts/run-tests.sh
+```
+
 ### Packaging
 
 To package the application for distribution, run:
