@@ -43,3 +43,7 @@ Thumbs.db
 
 # Local Docker Compose settings
 .env
+
+# Test reports
+/reports
+test-results/
