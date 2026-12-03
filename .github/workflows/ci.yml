@@ -107,3 +107,55 @@ jobs:
           tags: ${{ steps.tags.outputs.list }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  release:
+    name: Release
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # semantic-release reads the whole history and the previous tags to compute the version
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # The configuration, specific to each application, is in .releaserc.json
+      - name: Create the release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          npx --yes
+          -p semantic-release@24
+          -p @semantic-release/changelog@6
+          -p @semantic-release/exec@6
+          -p @semantic-release/git@10
+          semantic-release
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.release.outputs.version != ''
+
+      - uses: docker/login-action@v4
+        if: steps.release.outputs.version != ''
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The image tested and built for this commit gets the version: it is not built again
+      - name: Tag the Docker image with the version
+        if: steps.release.outputs.version != ''
+        run: >
+          docker buildx imagetools create
+          --tag "${IMAGE_NAME}:${{ steps.release.outputs.version }}"
+          --tag "${IMAGE_NAME}:latest"
+          "${IMAGE_NAME}:sha-${GITHUB_SHA::7}"
