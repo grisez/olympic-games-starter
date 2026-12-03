@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Olympic } from '../models/Olympic';
 
@@ -14,9 +14,10 @@ export class OlympicService {
 
   getOlympics(): Observable<Array<Olympic>> {
     return this.http.get<Array<Olympic>>(this.olympicUrl).pipe(
-      catchError((error, caught) => {
+      // Returning the caught observable would send the request again, endlessly, and the page would never load
+      catchError((error) => {
         console.error(error);
-        return caught;
+        return of([]);
       })
     );
   }
