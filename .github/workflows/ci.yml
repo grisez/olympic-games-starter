@@ -28,18 +28,18 @@ jobs:
       contents: read
       checks: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js (Angular)
         if: hashFiles('angular.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Set up Java (Spring Boot)
         if: hashFiles('build.gradle') != ''
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -50,15 +50,17 @@ jobs:
 
       - name: Publish the test report
         if: ${{ !cancelled() }}
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: Test report
           path: test-results/*.xml
           reporter: java-junit
+          # A check run of its own, shown on the commit and the pull request
+          use-actions-summary: 'false'
 
       - name: Keep the JUnit reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test-results/
